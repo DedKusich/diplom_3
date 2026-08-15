@@ -4,25 +4,26 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.junit4.DisplayName;
+import io.restassured.response.Response;
+import org.apache.http.HttpStatus;
 import org.junit.Before;
 import org.junit.Test;
 import praktikum.*;
+import tests.helpers.UserGenerator;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 @Epic("Stellar Burgers")
 @Feature("Вход в аккаунт")
 public class LoginTest extends BaseTest {
 
-    private String email;
-    private String password = VALID_PASSWORD;
-
     @Before
     public void createUser() {
-        email = generateEmail();
-        registerPage()
-                .open()
-                .register(USER_NAME, email, password);
+        user = UserGenerator.generateRandomUser();
+        Response createResponse = userClient.createUser(user);
+        assertEquals(HttpStatus.SC_OK, createResponse.statusCode());
+        saveToken(createResponse);
     }
 
     @Test
@@ -32,7 +33,7 @@ public class LoginTest extends BaseTest {
         MainPage mainPage = mainPage().open();
         LoginPage loginPage = mainPage.clickLoginButton();
 
-        MainPage afterLogin = loginPage.login(email, password);
+        MainPage afterLogin = loginPage.login(user.email, user.password);
 
         afterLogin.clickPersonalAccount();
         ProfilePage profile = new ProfilePage(driver);
@@ -52,7 +53,7 @@ public class LoginTest extends BaseTest {
 
         assertTrue("Должна открыться страница входа", loginPage.isLoginPageOpened());
 
-        MainPage afterLogin = loginPage.login(email, password);
+        MainPage afterLogin = loginPage.login(user.email, user.password);
 
         afterLogin.clickPersonalAccount();
         ProfilePage profile = new ProfilePage(driver);
@@ -71,7 +72,7 @@ public class LoginTest extends BaseTest {
 
         assertTrue("Должна открыться страница входа", loginPage.isLoginPageOpened());
 
-        MainPage afterLogin = loginPage.login(email, password);
+        MainPage afterLogin = loginPage.login(user.email, user.password);
 
         afterLogin.clickPersonalAccount();
         ProfilePage profile = new ProfilePage(driver);
@@ -90,7 +91,7 @@ public class LoginTest extends BaseTest {
 
         assertTrue("Должна открыться страница входа", loginPage.isLoginPageOpened());
 
-        MainPage afterLogin = loginPage.login(email, password);
+        MainPage afterLogin = loginPage.login(user.email, user.password);
 
         afterLogin.clickPersonalAccount();
         ProfilePage profile = new ProfilePage(driver);

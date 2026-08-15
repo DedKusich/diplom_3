@@ -1,12 +1,15 @@
 package tests;
 
 import io.qameta.allure.Step;
+import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.Before;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import praktikum.*;
+import praktikum.client.UserClient;
+import praktikum.models.User;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -15,11 +18,10 @@ import java.util.UUID;
 public abstract class BaseTest {
 
     protected WebDriver driver;
+    protected UserClient userClient = new UserClient();
+    protected String accessToken;
+    protected User user;
 
-    // Данные для тестов
-    protected static final String VALID_PASSWORD = "123456";
-    protected static final String SHORT_PASSWORD = "12345"; // меньше 6 символов
-    protected static final String USER_NAME = "Тестовый Пользователь";
     private static final String[] YANDEX_PATHS = {
             System.getenv("LOCALAPPDATA") + "\\Yandex\\YandexBrowser\\Application\\browser.exe",
             "C:\\Program Files\\Yandex\\YandexBrowser\\Application\\browser.exe",
@@ -27,6 +29,10 @@ public abstract class BaseTest {
             System.getProperty("user.home") + "\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe"
     };
 
+
+    protected void saveToken(Response response) {
+        accessToken = response.jsonPath().getString("accessToken");
+    }
 
     @Before
     public void setUp() {
@@ -68,6 +74,9 @@ public abstract class BaseTest {
 
     @After
     public void tearDown() {
+        if (accessToken != null) {
+            userClient.deleteUser(accessToken);
+        }
         if (driver != null) {
             driver.quit();
         }
